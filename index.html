@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrated Skills Project — Speaking Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --cream: #faf7f2;
+    --gold: #c9963a;
+    --sage: #4a7c59;
+    --sky: #2a6496;
+    --card-w: 340px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 24px 60px;
+  }
+
+  header { text-align: center; margin-bottom: 36px; }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: -0.5px;
+  }
+  header h1 em { color: var(--gold); font-style: italic; }
+  header p { margin-top: 8px; font-size: 0.93rem; color: #666; font-weight: 300; }
+
+  /* ── RANDOM BUTTONS ── */
+  .random-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: 700px;
+    margin: 0 auto 36px;
+  }
+
+  .rand-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .rand-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .rand-btn:active { transform: none; }
+
+  .rand-btn.all   { background: var(--ink); color: #fff; }
+  .rand-btn.solo  { background: #fff4e0; color: #8a5f00; border: 1.5px solid #e8c870; }
+  .rand-btn.pair  { background: #e8f1fb; color: #1c4a78; border: 1.5px solid #a8c4e4; }
+  .rand-btn.group { background: #e8f5ee; color: #2a5e3a; border: 1.5px solid #8ec4a4; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 14px; margin-bottom: 28px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.8rem; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .legend-dot { width: 11px; height: 11px; border-radius: 50%; }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
+    gap: 18px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  /* ── CARD ── */
+  .card {
+    width: 100%;
+    min-height: 210px;
+    border-radius: 14px;
+    padding: 22px 24px 18px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1.5px solid rgba(0,0,0,0.07);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.13);
+    border-color: rgba(0,0,0,0.15);
+  }
+  .card:active { transform: translateY(-1px); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .card.individual { background: #fff8f0; }
+  .card.individual::before { background: var(--gold); }
+  .card.pair { background: #f0f6ff; }
+  .card.pair::before { background: var(--sky); }
+  .card.group { background: #f2fbf5; }
+  .card.group::before { background: var(--sage); }
+
+  /* highlight on random pick */
+  .card.highlighted {
+    animation: pulse 0.5s ease;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(60,100,160,0.5); }
+    50%  { box-shadow: 0 0 0 12px rgba(60,100,160,0); }
+    100% { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  }
+
+  .card-num {
+    position: absolute; top: 14px; right: 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; opacity: 0.07; line-height: 1;
+  }
+  .card-label {
+    font-size: 0.68rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .card.individual .card-label { color: var(--gold); }
+  .card.pair .card-label { color: var(--sky); }
+  .card.group .card-label { color: var(--sage); }
+
+  .card-task {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem; line-height: 1.45;
+    flex: 1; padding-right: 30px;
+  }
+  .card-footer {
+    margin-top: 14px; padding-top: 10px;
+    border-top: 1px solid rgba(0,0,0,0.07);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-time { font-size: 0.76rem; font-weight: 500; color: #888; }
+  .card-time span { font-weight: 700; color: var(--ink); }
+  .card-tip { font-size: 0.72rem; color: #aaa; font-style: italic; max-width: 190px; text-align: right; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,15,30,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px 36px 32px;
+    max-width: 480px; width: 100%;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+    animation: modalIn 0.22s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .modal-close {
+    position: absolute; top: 14px; right: 16px;
+    background: none; border: none;
+    font-size: 1.3rem; cursor: pointer; color: #bbb;
+    transition: color 0.15s;
+    line-height: 1; padding: 4px;
+  }
+  .modal-close:hover { color: var(--ink); }
+
+  .modal-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .modal-badge.individual { background: #fff0d6; color: #7a5200; }
+  .modal-badge.pair       { background: #deeeff; color: #1a3f6a; }
+  .modal-badge.group      { background: #d6f0e0; color: #1e5232; }
+
+  .modal-task {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.18rem; line-height: 1.5;
+    color: var(--ink); margin-bottom: 20px;
+  }
+
+  .modal-meta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+  }
+  .modal-meta-item { font-size: 0.8rem; color: #888; }
+  .modal-meta-item strong { color: var(--ink); font-weight: 600; }
+
+  /* ── PRINT ── */
+  .print-btn {
+    display: block; margin: 36px auto 0;
+    padding: 12px 28px;
+    background: var(--ink); color: var(--cream);
+    border: none; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 500; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .print-btn:hover { background: #2d2d4e; }
+
+  @media print {
+    body { padding: 10px; background: white; }
+    header p, .legend, .print-btn, .random-bar { display: none; }
+    .grid { gap: 10px; }
+    .card { break-inside: avoid; cursor: default; }
+    .card:hover { transform: none; box-shadow: none; }
+    .modal-overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Integrated Skills Project — <em>Speaking Cards</em></h1>
+  <p>Exam Task 2 · B2 Level · No preparation time · Group of 20 · Click any card to open</p>
+</header>
+
+<!-- RANDOM PICKERS -->
+<div class="random-bar">
+  <button class="rand-btn all"   onclick="pickRandom('all')">🎲 Random — Any</button>
+  <button class="rand-btn solo"  onclick="pickRandom('individual')">👤 Random Solo</button>
+  <button class="rand-btn pair"  onclick="pickRandom('pair')">👥 Random Pair</button>
+  <button class="rand-btn group" onclick="pickRandom('group')">👨‍👩‍👦 Random Group</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Individual (1 min)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--sky)"></div> Pair (2 min)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div> Group of 3–4 (3 min)</div>
+</div>
+
+<div class="grid" id="cards-container"></div>
+<button class="print-btn" onclick="window.print()">🖨 Print All Cards</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-badge" id="modal-badge"></div>
+    <div class="modal-task" id="modal-task"></div>
+    <div class="modal-meta">
+      <div class="modal-meta-item">⏱ Time: <strong id="modal-time"></strong></div>
+      <div class="modal-meta-item">💡 <strong id="modal-tip"></strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cards = [
+  // INDIVIDUAL
+  {
+    type: "individual", label: "Solo · 1 min", num: "01",
+    task: "Describe a time when you felt uncomfortable because of cultural differences. What happened? What did you learn?",
+    time: "1 min", tip: "No preparation needed"
+  },
+  {
+    type: "individual", label: "Solo · 1 min", num: "02",
+    task: "Talk about your typical week. Use at least three time expressions to describe how busy you are.",
+    time: "1 min", tip: "Use: always, rarely, by the time"
+  },
+  {
+    type: "individual", label: "Solo · 1 min", num: "03",
+    task: "What are the rules of polite address in your culture? What titles or forms of address would you use with a professor, a stranger, or a doctor?",
+    time: "1 min", tip: "Think about formal vs informal"
+  },
+  {
+    type: "individual", label: "Solo · 1 min", num: "04",
+    task: "You've just had a dental emergency. Call your dentist and describe your symptoms clearly.",
+    time: "1 min", tip: "Use: ache, swell, sharp pain"
+  },
+  {
+    type: "individual", label: "Solo · 1 min", num: "05",
+    task: "How has your hometown changed over the past 10 years? Use the past perfect to talk about what had already happened before these changes.",
+    time: "1 min", tip: "Use: had already, hadn't yet"
+  },
+  // PAIR
+  {
+    type: "pair", label: "Pair · 2 min", num: "06",
+    task: "Student A: You see that your classmate looks tired and worried. Show concern and offer help.\nStudent B: Explain your busy schedule and what has been stressing you out.",
+    time: "2 min", tip: "Use tag questions to confirm"
+  },
+  {
+    type: "pair", label: "Pair · 2 min", num: "07",
+    task: "Role-play a first meeting at an international conference. Make small talk, exchange information, and use appropriate forms of address.",
+    time: "2 min", tip: "Think: greetings, topics, register"
+  },
+  {
+    type: "pair", label: "Pair · 2 min", num: "08",
+    task: "Discuss: Has social media changed the way we trust people? Give examples from your own experience.",
+    time: "2 min", tip: "Use: seems to, tend to, used to"
+  },
+  {
+    type: "pair", label: "Pair · 2 min", num: "09",
+    task: "Student A: You had a toothache last night. Describe symptoms to your dentist.\nStudent B: You are the dentist. Ask clarifying questions and suggest a plan.",
+    time: "2 min", tip: "Medical vocabulary in context"
+  },
+  {
+    type: "pair", label: "Pair · 2 min", num: "10",
+    task: "Debate: Are Western table manners becoming universal? One of you agrees, the other disagrees. Use intensifiers to strengthen your points.",
+    time: "2 min", tip: "Use: absolutely, completely, rather"
+  },
+  // GROUP
+  {
+    type: "group", label: "Group · 3 min", num: "11",
+    task: "You are at an international dinner. Each person has a different cultural background. Discuss table etiquette differences and agree on a set of universal rules.",
+    time: "3 min", tip: "Negotiate & reach consensus"
+  },
+  {
+    type: "group", label: "Group · 3 min", num: "12",
+    task: "Present 'The Trust Equation' to the group in your own words. Then each person shares one real-life example that fits the formula.",
+    time: "3 min", tip: "Credibility + Reliability + Intimacy"
+  },
+  {
+    type: "group", label: "Group · 3 min", num: "13",
+    task: "One person starts a story: 'I had already left the office when my phone rang.' Each person adds 2–3 sentences using past perfect.",
+    time: "3 min", tip: "Chain storytelling activity"
+  },
+  {
+    type: "group", label: "Group · 3 min", num: "14",
+    task: "You are colleagues planning a team event. Everyone has a different schedule. Describe your busy week and find a time that works for all.",
+    time: "3 min", tip: "Use intensifiers & time phrases"
+  },
+  {
+    type: "group", label: "Group · 3 min", num: "15",
+    task: "Discuss: Has your culture's attitude toward trust changed in the last generation? What factors influenced this change?",
+    time: "3 min", tip: "Use present & past tenses together"
+  },
+];
+
+const iconMap = { individual: "👤", pair: "👥", group: "👨‍👩‍👦" };
+const container = document.getElementById("cards-container");
+
+cards.forEach((c, i) => {
+  const div = document.createElement("div");
+  div.className = `card ${c.type}`;
+  div.dataset.index = i;
+  div.innerHTML = `
+    <div class="card-num">${c.num}</div>
+    <div class="card-label">${iconMap[c.type]} ${c.label}</div>
+    <div class="card-task">${c.task.replace(/\n/g, '<br>')}</div>
+    <div class="card-footer">
+      <div class="card-time">⏱ <span>${c.time}</span></div>
+      <div class="card-tip">${c.tip}</div>
+    </div>
+  `;
+  div.addEventListener("click", () => openModal(i));
+  container.appendChild(div);
+});
+
+function openModal(index) {
+  const c = cards[index];
+  const overlay = document.getElementById("modal-overlay");
+  const badge = document.getElementById("modal-badge");
+  const labelMap = { individual: "👤 Solo", pair: "👥 Pair", group: "👨‍👩‍👦 Group" };
+
+  badge.className = `modal-badge ${c.type}`;
+  badge.textContent = labelMap[c.type];
+  document.getElementById("modal-task").innerHTML = c.task.replace(/\n/g, '<br>');
+  document.getElementById("modal-time").textContent = c.time;
+  document.getElementById("modal-tip").textContent = c.tip;
+
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById("modal-overlay")) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById("modal-overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModalDirect();
+});
+
+function pickRandom(type) {
+  const pool = type === "all"
+    ? cards.map((_, i) => i)
+    : cards.map((c, i) => c.type === type ? i : -1).filter(i => i >= 0);
+
+  const idx = pool[Math.floor(Math.random() * pool.length)];
+
+  // Scroll to and highlight
+  const cardEl = container.children[idx];
+  cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  cardEl.classList.remove("highlighted");
+  void cardEl.offsetWidth; // reflow to restart animation
+  cardEl.classList.add("highlighted");
+
+  // Open modal after scroll settles
+  setTimeout(() => openModal(idx), 350);
+}
+</script>
+</body>
+</html>
